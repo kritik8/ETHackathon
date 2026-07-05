@@ -1,0 +1,28 @@
+# Placeholder — GKE Deployment manifest for frontend
+# TODO (Ishan): Define Deployment + Service + Ingress for frontend
+# Namespace: surakshanet
+# Image: gcr.io/YOUR_PROJECT/surakshanet-frontend:latest
+# Replicas: 2
+# Note: Frontend build is static (nginx serves dist/); VITE_API_BASE_URL
+#       must be set at BUILD time (not runtime) for Vite — use build args
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: surakshanet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: gcr.io/YOUR_PROJECT_ID/surakshanet-frontend:latest
+          ports:
+            - containerPort: 80
+          # TODO: add resources

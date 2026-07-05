@@ -1,0 +1,47 @@
+# Core framework
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+pydantic==2.7.4
+pydantic-settings==2.3.1
+
+# LangGraph / LangChain
+langgraph==0.1.9
+langchain==0.2.5
+langchain-google-genai==1.0.6
+langchain-openai==0.1.13
+langchain-community==0.2.5
+langchain-chroma==0.1.1
+
+# Embeddings & Vector Store
+sentence-transformers==3.0.1
+chromadb==0.5.3
+faiss-cpu==1.8.0
+
+# ML / NLP Classifier
+scikit-learn==1.5.0
+xgboost==2.0.3
+transformers==4.42.3
+torch==2.3.1
+datasets==2.20.0
+numpy==1.26.4
+pandas==2.2.2
+
+# Google AI / OpenAI
+google-generativeai==0.7.2
+openai==1.35.0
+
+# MongoDB (async)
+motor==3.4.0
+pymongo==4.7.3
+
+# HTTP client
+httpx==0.27.0
+
+# Utilities
+python-dotenv==1.0.1
+loguru==0.7.2
+tenacity==8.4.1
+
+# Data download
+kaggle==1.6.14
+requests==2.32.3

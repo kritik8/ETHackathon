@@ -1,0 +1,29 @@
+# Placeholder — GKE Deployment manifest for ml-service
+# TODO (Ishan): Define Deployment + Service for ml-service
+# Namespace: surakshanet
+# Image: gcr.io/YOUR_PROJECT/surakshanet-ml:latest
+# Replicas: 2 (scale up before demo)
+# Resources: requests cpu=500m mem=1Gi, limits cpu=2000m mem=4Gi
+# Env: MONGODB_URI, GEMINI_API_KEY from Kubernetes Secret
+# Liveness probe: GET /health
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-service
+  namespace: surakshanet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ml-service
+  template:
+    metadata:
+      labels:
+        app: ml-service
+    spec:
+      containers:
+        - name: ml-service
+          image: gcr.io/YOUR_PROJECT_ID/surakshanet-ml:latest
+          ports:
+            - containerPort: 8000
+          # TODO: add env, resources, livenessProbe

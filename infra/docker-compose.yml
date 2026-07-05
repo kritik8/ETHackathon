@@ -1,0 +1,117 @@
+version: "3.9"
+
+# ─── SurakshaNet — Local Development Stack ───────────────────────────────────
+# All services + dependencies in one compose file.
+# Usage: docker-compose up --build
+# Prerequisites: Docker Desktop, .env file at repo root (copy .env.example)
+
+services:
+
+  # ── MongoDB ────────────────────────────────────────────────────────────────
+  mongo:
+    image: mongo:7
+    container_name: surakshanet-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-changeme}
+      MONGO_INITDB_DATABASE: surakshanet
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - surakshanet
+
+  # ── Redis (BullMQ backend) ─────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: surakshanet-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - surakshanet
+
+  # ── ChromaDB (vector store) ────────────────────────────────────────────────
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: surakshanet-chromadb
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - surakshanet
+
+  # ── ML Service ────────────────────────────────────────────────────────────
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    container_name: surakshanet-ml
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://admin:changeme@mongo:27017/surakshanet?authSource=admin}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+    depends_on:
+      - mongo
+      - chromadb
+    networks:
+      - surakshanet
+    # TODO (Ishan): Add healthcheck after Dockerfile is created
+
+  # ── Backend API ────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: surakshanet-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://admin:changeme@mongo:27017/surakshanet?authSource=admin}
+      ML_SERVICE_URL: http://ml-service:8000
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-change_this}
+      TELECOM_WEBHOOK_URL: ${TELECOM_WEBHOOK_URL}
+      TELECOM_WEBHOOK_SECRET: ${TELECOM_WEBHOOK_SECRET}
+      NODE_ENV: development
+    depends_on:
+      - mongo
+      - redis
+      - ml-service
+    networks:
+      - surakshanet
+
+  # ── Frontend ───────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: surakshanet-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: http://localhost:3000
+    depends_on:
+      - backend
+    networks:
+      - surakshanet
+
+volumes:
+  mongo_data:
+  chroma_data:
+
+networks:
+  surakshanet:
+    driver: bridge
